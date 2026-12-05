@@ -1,2 +1,126 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8"><title>Midnight Hold’em</title></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10121e">
+  <title>Midnight Hold’em</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="poker.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <span class="moon brand-moon" aria-hidden="true">☾</span>
+        <div>
+          <p class="eyebrow">TEXAS HOLD’EM · HEADS-UP</p>
+          <h1>Midnight <em>Hold’em</em></h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="help" class="quiet" type="button">게임 방법</button>
+        <button id="reset" class="quiet" type="button">새 매치</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="play" aria-label="홀덤 테이블">
+        <div class="table">
+          <div class="table-rim" aria-hidden="true"></div>
+          <div class="table-head">
+            <span id="hand"></span>
+            <span id="blind"></span>
+          </div>
+          <div class="seat" id="opponent-seat">
+            <div class="seat-info">
+              <span class="avatar moon" aria-hidden="true">☾</span>
+              <div><span class="seat-name">루나 <small>AI</small></span><strong id="opponent-stack"></strong></div>
+              <span class="dealer" id="opponent-dealer" title="딜러 버튼" aria-label="딜러 버튼">D</span>
+            </div>
+            <div class="cards pocket" id="opponent-cards" role="group" aria-label="루나의 카드"></div>
+            <span class="wager" id="opponent-wager"></span>
+          </div>
+          <div class="center">
+            <div class="pot"><span class="chip" aria-hidden="true"></span><span>팟</span><strong id="pot"></strong></div>
+            <div class="cards board" id="board" role="group" aria-label="커뮤니티 카드"></div>
+            <ol id="streets" class="streets" aria-label="베팅 라운드">
+              <li>프리플롭</li><li>플롭</li><li>턴</li><li>리버</li>
+            </ol>
+          </div>
+          <div class="seat you" id="player-seat">
+            <span class="wager" id="player-wager"></span>
+            <div class="cards pocket" id="player-cards" role="group" aria-label="내 카드"></div>
+            <div class="seat-info">
+              <span class="avatar player-avatar" aria-hidden="true">♠</span>
+              <div><span class="seat-name">나</span><strong id="player-stack"></strong></div>
+              <span class="dealer" id="player-dealer" title="딜러 버튼" aria-label="딜러 버튼">D</span>
+            </div>
+          </div>
+        </div>
+
+        <section class="control-panel" aria-label="베팅 조작">
+          <div class="status" role="status">
+            <strong id="message"></strong>
+            <span id="hint"></span>
+          </div>
+          <div class="action-buttons" id="action-buttons">
+            <button type="button" id="fold" class="action secondary">폴드</button>
+            <button type="button" id="pass" class="action secondary">체크</button>
+            <button type="button" id="raise" class="action primary">레이즈</button>
+          </div>
+          <button type="button" id="next" class="action primary next" hidden>다음 핸드 <span aria-hidden="true">↗</span></button>
+          <div class="bet-controls" id="bet-controls" hidden>
+            <label for="raise-size" id="raise-label">목표 금액</label>
+            <input id="raise-size" type="range" step="1">
+            <div class="presets">
+              <button type="button" id="minimum" class="preset">최소</button>
+              <button type="button" id="half" class="preset">½ 팟</button>
+              <button type="button" id="maximum" class="preset">올인</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="side" aria-label="매치 기록">
+        <section class="panel score-panel">
+          <h2>매치 스코어</h2>
+          <div class="score">
+            <div><span>나</span><strong id="player-wins">0</strong></div>
+            <span class="score-divider" aria-hidden="true">/</span>
+            <div><span>루나</span><strong id="opponent-wins">0</strong></div>
+          </div>
+          <div class="meter" id="meter" role="meter" aria-label="내 칩 점유율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+          <p id="match-note" class="match-note">다음 블라인드 인상까지 6핸드</p>
+        </section>
+        <section class="panel history-panel">
+          <h2>핸드 기록</h2>
+          <ol id="history" aria-label="현재 핸드의 액션"></ol>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title">게임 방법</h2>
+    <p>루나와 2,000칩씩 시작합니다. 상대의 칩을 모두 가져오면 매치에서 이깁니다.</p>
+    <p>내 카드 2장과 커뮤니티 카드 5장 중 가장 높은 5장 조합으로 승부합니다. 족보와 키커가 같으면 팟을 나눕니다.</p>
+    <dl>
+      <dt>체크 / 콜</dt><dd>추가 베팅 없이 넘기거나 상대의 베팅을 맞춥니다.</dd>
+      <dt>베팅 / 레이즈</dt><dd>슬라이더로 목표 금액을 고른 뒤 버튼을 눌러 확정합니다. 상대가 맞출 수 있는 금액까지만 걸 수 있습니다.</dd>
+      <dt>폴드</dt><dd>현재 핸드를 포기합니다.</dd>
+    </dl>
+    <p>족보는 강한 순서대로 스트레이트 플러시, 포카드, 풀 하우스, 플러시, 스트레이트, 트리플, 투 페어, 원 페어, 하이 카드입니다.</p>
+    <form method="dialog"><button class="action primary" type="submit">테이블로 돌아가기</button></form>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title">새 매치를 시작할까요?</h2>
+    <p>두 플레이어의 스택이 2,000칩으로 초기화됩니다.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" class="action secondary" value="cancel" autofocus>계속 플레이</button>
+      <button type="submit" class="action primary" value="reset">새 매치</button>
+    </form>
+  </dialog>
+</body>
+</html>

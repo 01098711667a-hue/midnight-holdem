@@ -8,6 +8,7 @@ const labels = { small: "스몰 블라인드", big: "빅 블라인드", bet: "�
 const rankNames = { 11: "J", 12: "Q", 13: "K", 14: "A" };
 const seats = ["player", "opponent"];
 let match = new Poker.Match();
+let lastHand = null;
 let timer;
 
 function span(text, className) {
@@ -64,6 +65,11 @@ function renderSeats() {
 }
 
 function renderHistory() {
+  $("last-hand").hidden = !lastHand;
+  if (lastHand) {
+    $("last-hand-title").textContent = `직전 핸드 · ${lastHand.summary}`;
+    $("last-hand-detail").textContent = lastHand.detail;
+  }
   const rows = match.history.map((entry) => {
     const row = document.createElement("li");
     if (entry.type === "street") {
@@ -102,12 +108,21 @@ function renderTable() {
   renderHistory();
 }
 
+function describeResult(result) {
+  const { winner, showdown, ranks, pot } = result;
+  const summary = winner === null ? "팟 분할" : winner === 0 ? "내 승리" : "루나 승리";
+  const detail = showdown
+    ? `나 ${Poker.HANDS[ranks[0][0]]} · 루나 ${Poker.HANDS[ranks[1][0]]}`
+    : `${winner === 0 ? "루나가" : "내가"} 폴드했습니다.`;
+  return { summary: `${summary} · 팟 ${number(pot)}칩`, detail };
+}
+
 function renderActions() {
   const { result, actor, runout, street, board } = match;
   const legal = actor === 0 ? match.legal() : null;
   const slider = $("raise-size");
   $("action-buttons").hidden = Boolean(result);
-  $("next").hidden = !result;
+  $("rematch").hidden = !result;
   $("fold").disabled = !legal?.call;
   $("pass").disabled = !legal;
   $("pass").textContent = legal?.call ? `콜 ${number(legal.call)}` : "체크";
@@ -126,17 +141,9 @@ function renderActions() {
   let message = "내 차례";
   let hint = legal?.call ? `콜에 ${number(legal.call)}칩이 필요합니다.` : "체크하거나 베팅할 수 있습니다.";
   if (result) {
-    const myWin = result.winner === 0;
-    message = result.winner === null ? "팟을 나눴습니다" : myWin ? `핸드 승리 · 팟 ${number(result.pot)}칩` : `루나 승리 · 팟 ${number(result.pot)}칩`;
-    hint = result.showdown
-      ? `나 ${Poker.HANDS[result.ranks[0][0]]} · 루나 ${Poker.HANDS[result.ranks[1][0]]}`
-      : `${myWin ? "루나" : "내가"} 폴드했습니다.`;
-    if (match.finished) {
-      const handMessage = hint;
-      message = myWin ? "매치 승리" : "루나가 매치에서 이겼습니다";
-      hint = handMessage;
-    }
-    $("next").firstChild.nodeValue = match.finished ? "다시 플레이 " : "다음 핸드 ";
+    message = result.winner === 0 ? "매치 승리" : "루나가 매치에서 이겼습니다";
+    const { summary, detail } = describeResult(result);
+    hint = `${summary} · ${detail}`;
   } else if (runout) {
     message = "올인 · 카드 공개 중";
     hint = Poker.STREETS[street];
@@ -170,6 +177,10 @@ function setRaise(preset) {
 
 function refresh() {
   clearTimeout(timer);
+  if (match.result && !match.finished) {
+    lastHand = describeResult(match.result);
+    match.deal();
+  }
   renderTable();
   renderActions();
   if (match.actor === 1) {
@@ -192,6 +203,7 @@ function playerAct(type) {
 
 function newMatch() {
   match = new Poker.Match();
+  lastHand = null;
   $("reset-dialog").returnValue = "";
   refresh();
 }
@@ -203,10 +215,7 @@ $("raise-size").addEventListener("input", updateRaiseLabel);
 $("minimum").addEventListener("click", () => setRaise("min"));
 $("half").addEventListener("click", () => setRaise("half"));
 $("maximum").addEventListener("click", () => setRaise("max"));
-$("next").addEventListener("click", () => {
-  if (match.finished) newMatch();
-  else if (match.deal()) refresh();
-});
+$("rematch").addEventListener("click", newMatch);
 $("help").addEventListener("click", () => $("help-dialog").showModal());
 $("reset").addEventListener("click", () => $("reset-dialog").showModal());
 $("reset-dialog").addEventListener("close", () => {

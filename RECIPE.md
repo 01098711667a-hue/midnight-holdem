@@ -15,6 +15,7 @@ Write the prompts you used, in order. Add a line each time you change the game.
 2. 스타터를 받아 AI 상대와 하는 싱글 텍사스 홀덤을 만들고 시작 칩, 베팅 금액, 밸런스를 정해 달라는 요청.
 3. 작업을 새 공개 GitHub 저장소에 커밋하고, Midnight Hold’em 이름에 맞춰 게임 분위기를 꾸며 달라는 요청.
 4. README와 RECIPE를 채우고, `video/`에 16:9 커버와 약 10초 분량의 5MB 이하 플레이 영상을 넣어 달라는 요청.
+5. 매치를 다시 시작하는 대신, 다음 핸드 버튼을 없애고 현재 핸드가 끝나는 즉시 다음 핸드를 시작해 달라는 요청.
 
 ## 구현
 

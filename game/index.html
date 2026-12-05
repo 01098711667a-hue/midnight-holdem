@@ -70,7 +70,7 @@
             <button type="button" id="pass" class="action secondary">체크</button>
             <button type="button" id="raise" class="action primary">레이즈</button>
           </div>
-          <button type="button" id="next" class="action primary next" hidden>다음 핸드 <span aria-hidden="true">↗</span></button>
+          <button type="button" id="rematch" class="action primary rematch" hidden>다시 플레이 <span aria-hidden="true">↗</span></button>
           <div class="bet-controls" id="bet-controls" hidden>
             <label for="raise-size" id="raise-label">목표 금액</label>
             <input id="raise-size" type="range" step="1">
@@ -96,6 +96,10 @@
         </section>
         <section class="panel history-panel">
           <h2>핸드 기록</h2>
+          <div class="last-hand" id="last-hand" role="status" hidden>
+            <strong id="last-hand-title"></strong>
+            <span id="last-hand-detail"></span>
+          </div>
           <ol id="history" aria-label="현재 핸드의 액션"></ol>
         </section>
       </aside>

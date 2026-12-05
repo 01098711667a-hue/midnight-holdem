@@ -132,8 +132,8 @@ h1 em { color: var(--gold); font-weight: 400; }
 .primary { background: var(--gold); color: #261c25; border-color: #f3dfb3; }
 .primary:hover { background: #f7e4bb; }
 .action:disabled { color: #adb2c4; background: #212435; border-color: #343749; opacity: .62; }
-.next { min-width: 124px; }
-.next span { margin-left: 8px; }
+.rematch { min-width: 124px; }
+.rematch span { margin-left: 8px; }
 .bet-controls {
   grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(70px, 1fr) auto; align-items: center;
   gap: 8px; border-top: 1px solid var(--line); padding-top: 9px;
@@ -155,6 +155,9 @@ h1 em { color: var(--gold); font-weight: 400; }
 .meter span { display: block; width: 50%; height: 100%; background: var(--gold); transition: width .3s; }
 .match-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .history-panel { min-height: 188px; }
+.last-hand { display: grid; gap: 3px; margin-top: 10px; padding: 7px 8px; border-radius: 6px; background: #242338; font-size: 11px; line-height: 1.45; }
+.last-hand strong { color: var(--gold); }
+.last-hand span { color: var(--muted); }
 .history-panel ol { margin: 10px 0 0; padding: 0; list-style: none; max-height: 320px; overflow: auto; scrollbar-color: #646080 #222437; }
 .history-panel li { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 0; padding: 8px 0; border-top: 1px solid #303348; font-size: 12px; }
 .history-panel li span:first-child { color: var(--muted); }
